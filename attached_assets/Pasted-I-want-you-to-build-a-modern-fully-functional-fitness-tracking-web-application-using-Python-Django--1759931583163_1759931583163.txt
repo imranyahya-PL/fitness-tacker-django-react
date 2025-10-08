@@ -1,0 +1,45 @@
+I want you to build a modern, fully functional fitness tracking web application using Python Django as the backend framework with a beautiful, colorful, and responsive UI. The application should have a clean, attractive design similar to premium health and fitness apps, and should work smoothly on both desktop and mobile devices.
+
+Core features:
+
+Daily workout tracker where users can log daily exercises with fields like exercise name, duration, calories burned, and notes. It should display total calories burned per day.
+
+Diet tracker to add meals with calorie and macro details (carbs, protein, fats) and show daily calorie intake progress.
+
+Step counter allowing users to manually input steps or simulate steps with a goal progress indicator using a circular or linear progress bar.
+
+Water intake reminder and tracker where users can set daily water intake goals, track consumed glasses or bottles, and receive reminders every few hours.
+
+Dashboard overview that displays daily summary of calories burned, steps taken, meals logged, and water intake with charts, graphs, or progress bars.
+
+History and reports page to show weekly and monthly statistics for workouts, diet, steps, and water intake using clean bar or line charts.
+
+User authentication using Django’s auth system for signup, login, and logout with separate data for each user.
+
+Goals and reminders where users can set personal daily goals for steps, calories, and water, with gentle in-app reminders.
+
+Tech stack: Python Django for backend, HTML5 with Tailwind CSS or Bootstrap and JavaScript for interactivity on the frontend, SQLite or PostgreSQL for the database, and Chart.js or a similar chart library for visualizations.
+
+UI and UX requirements: use soft gradient backgrounds, vibrant accent colors, rounded cards, smooth transitions, mobile responsive design, modern typography, clean layout, icons for workouts, meals, steps, and water using libraries like Font Awesome or Heroicons. Include subtle animations for transitions and charts and provide a dark mode toggle.
+
+Pages to include: register, login, dashboard, workouts, diet, steps, water, history, and settings.
+
+Optional enhancements: weekly and monthly insights with trend graphs, push or email notifications for reminders, editable daily targets for calories, steps, and water, and exportable history data in PDF or CSV format.
+
+Steps to implement:
+
+Set up the Django project and app with models for workouts, meals, steps, and water.
+
+Add authentication and user profile features.
+
+Build UI pages with Tailwind styling, icons, and responsive layout.
+
+Implement logic for logging and displaying data for workouts, diet, steps, and water.
+
+Create the dashboard with charts and progress bars.
+
+Add reminder functionality for water intake.
+
+Polish the UI with animations, dark mode, and attractive visuals.
+
+Add the history page with statistics and filtering options.

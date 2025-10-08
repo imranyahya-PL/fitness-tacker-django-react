@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block title %}History - FitTrack{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="mb-8 flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+                <i class="fas fa-chart-line mr-3 text-purple-600"></i>History & Reports
+            </h1>
+            <p class="mt-2 text-gray-600 dark:text-gray-400">Track your progress over time</p>
+        </div>
+        <div class="flex space-x-2">
+            <a href="?period=week" class="px-4 py-2 rounded-lg {% if period == 'week' %}bg-purple-600 text-white{% else %}bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300{% endif %} transition">
+                <i class="fas fa-calendar-week mr-2"></i>Week
+            </a>
+            <a href="?period=month" class="px-4 py-2 rounded-lg {% if period == 'month' %}bg-purple-600 text-white{% else %}bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300{% endif %} transition">
+                <i class="fas fa-calendar-alt mr-2"></i>Month
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">
+                <i class="fas fa-fire mr-2 text-orange-500"></i>Workout Calories Burned
+            </h2>
+            <canvas id="workoutChart" class="w-full"></canvas>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in" style="animation-delay: 0.1s;">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">
+                <i class="fas fa-utensils mr-2 text-green-500"></i>Calorie Intake
+            </h2>
+            <canvas id="calorieChart" class="w-full"></canvas>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in" style="animation-delay: 0.2s;">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">
+                <i class="fas fa-walking mr-2 text-blue-500"></i>Daily Steps
+            </h2>
+            <canvas id="stepsChart" class="w-full"></canvas>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in" style="animation-delay: 0.3s;">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">
+                <i class="fas fa-tint mr-2 text-cyan-500"></i>Water Intake
+            </h2>
+            <canvas id="waterChart" class="w-full"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+    const labels = {{ labels|safe }};
+    
+    const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+            legend: {
+                display: false
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: 'rgba(156, 163, 175, 0.1)'
+                }
+            },
+            x: {
+                grid: {
+                    display: false
+                }
+            }
+        }
+    };
+
+    new Chart(document.getElementById('workoutChart').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Calories Burned',
+                data: {{ workout_data|safe }},
+                backgroundColor: 'rgba(251, 146, 60, 0.2)',
+                borderColor: 'rgba(251, 146, 60, 1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: chartOptions
+    });
+
+    new Chart(document.getElementById('calorieChart').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Calories Consumed',
+                data: {{ calorie_data|safe }},
+                backgroundColor: 'rgba(34, 197, 94, 0.2)',
+                borderColor: 'rgba(34, 197, 94, 1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: chartOptions
+    });
+
+    new Chart(document.getElementById('stepsChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Steps',
+                data: {{ step_data|safe }},
+                backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                borderColor: 'rgba(59, 130, 246, 1)',
+                borderWidth: 2,
+                borderRadius: 8,
+            }]
+        },
+        options: chartOptions
+    });
+
+    new Chart(document.getElementById('waterChart').getContext('2d'), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Water (glasses)',
+                data: {{ water_data|safe }},
+                backgroundColor: 'rgba(6, 182, 212, 0.2)',
+                borderColor: 'rgba(6, 182, 212, 1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: chartOptions
+    });
+</script>
+{% endblock %}

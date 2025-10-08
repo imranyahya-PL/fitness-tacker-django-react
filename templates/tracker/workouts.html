@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Workouts - FitTrack{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            <i class="fas fa-running mr-3 text-orange-600"></i>Workout Tracker
+        </h1>
+        <p class="mt-2 text-gray-600 dark:text-gray-400">Log your workouts and track calories burned</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-1">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 sticky top-24">
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">
+                    <i class="fas fa-plus-circle mr-2 text-orange-600"></i>Log Workout
+                </h2>
+                
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Exercise Name</label>
+                        <input type="text" name="exercise_name" required 
+                               class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 transition">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Duration (minutes)</label>
+                        <input type="number" name="duration" required min="1"
+                               class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 transition">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Calories Burned</label>
+                        <input type="number" name="calories_burned" required min="0"
+                               class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 transition">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Date</label>
+                        <input type="date" name="date" value="{{ today }}" required
+                               class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 transition">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Notes (optional)</label>
+                        <textarea name="notes" rows="3" 
+                                  class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-white focus:ring-2 focus:ring-orange-500 transition"></textarea>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white py-3 rounded-lg font-semibold hover:opacity-90 transition transform hover:scale-105">
+                        <i class="fas fa-save mr-2"></i>Log Workout
+                    </button>
+                </form>
+                
+                <div class="mt-6 bg-orange-50 dark:bg-orange-900 rounded-lg p-4">
+                    <p class="text-sm font-semibold text-orange-800 dark:text-orange-200">Today's Total</p>
+                    <p class="text-3xl font-bold text-orange-600 dark:text-orange-400 mt-1">{{ total_calories_today }} cal</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6">
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">
+                    <i class="fas fa-history mr-2 text-gray-600"></i>Recent Workouts
+                </h2>
+                
+                <div class="space-y-4">
+                    {% for workout in workouts %}
+                    <div class="bg-gray-50 dark:bg-gray-700 rounded-lg p-4 hover:shadow-md transition">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold text-gray-900 dark:text-white">{{ workout.exercise_name }}</h3>
+                                <div class="mt-2 space-y-1 text-sm text-gray-600 dark:text-gray-400">
+                                    <p><i class="fas fa-clock mr-2 text-blue-500"></i>{{ workout.duration }} minutes</p>
+                                    <p><i class="fas fa-fire mr-2 text-orange-500"></i>{{ workout.calories_burned }} calories</p>
+                                    <p><i class="fas fa-calendar mr-2 text-purple-500"></i>{{ workout.date }}</p>
+                                    {% if workout.notes %}
+                                    <p class="mt-2 text-gray-700 dark:text-gray-300"><i class="fas fa-sticky-note mr-2 text-yellow-500"></i>{{ workout.notes }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <form method="post" action="{% url 'delete_workout' workout.pk %}" onsubmit="return confirm('Delete this workout?');">
+                                {% csrf_token %}
+                                <button type="submit" class="text-red-500 hover:text-red-700 transition">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-dumbbell text-6xl text-gray-300 dark:text-gray-600 mb-4"></i>
+                        <p class="text-gray-500 dark:text-gray-400">No workouts logged yet. Start by adding your first workout!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

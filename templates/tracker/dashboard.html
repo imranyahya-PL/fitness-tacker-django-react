@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - FitTrack{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+            <i class="fas fa-chart-pie mr-3"></i>Dashboard Overview
+        </h1>
+        <p class="mt-2 text-gray-600 dark:text-gray-400">Welcome back! Here's your fitness summary for today.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover fade-in">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm font-medium">Calories Burned</p>
+                    <p class="text-3xl font-bold text-orange-600 dark:text-orange-400 mt-2">{{ total_calories_burned }}</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ workouts_count }} workout{{ workouts_count|pluralize }}</p>
+                </div>
+                <div class="bg-orange-100 dark:bg-orange-900 rounded-full p-4">
+                    <i class="fas fa-fire text-orange-600 dark:text-orange-400 text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover fade-in" style="animation-delay: 0.1s;">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm font-medium">Calories Consumed</p>
+                    <p class="text-3xl font-bold text-green-600 dark:text-green-400 mt-2">{{ total_calories_consumed }}</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">{{ meals_count }} meal{{ meals_count|pluralize }}</p>
+                </div>
+                <div class="bg-green-100 dark:bg-green-900 rounded-full p-4">
+                    <i class="fas fa-utensils text-green-600 dark:text-green-400 text-2xl"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400 mb-1">
+                    <span>Progress</span>
+                    <span>{{ calorie_progress }}%</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                    <div class="bg-green-500 h-2 rounded-full transition-all duration-500" style="width: {{ calorie_progress }}%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover fade-in" style="animation-delay: 0.2s;">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm font-medium">Steps Today</p>
+                    <p class="text-3xl font-bold text-blue-600 dark:text-blue-400 mt-2">{{ steps_today|floatformat:0 }}</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Goal: {{ profile.daily_step_goal }}</p>
+                </div>
+                <div class="bg-blue-100 dark:bg-blue-900 rounded-full p-4">
+                    <i class="fas fa-walking text-blue-600 dark:text-blue-400 text-2xl"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400 mb-1">
+                    <span>Progress</span>
+                    <span>{{ step_progress }}%</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                    <div class="bg-blue-500 h-2 rounded-full transition-all duration-500" style="width: {{ step_progress }}%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 card-hover fade-in" style="animation-delay: 0.3s;">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-500 dark:text-gray-400 text-sm font-medium">Water Intake</p>
+                    <p class="text-3xl font-bold text-cyan-600 dark:text-cyan-400 mt-2">{{ total_water }}</p>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Goal: {{ profile.daily_water_goal }} glasses</p>
+                </div>
+                <div class="bg-cyan-100 dark:bg-cyan-900 rounded-full p-4">
+                    <i class="fas fa-tint text-cyan-600 dark:text-cyan-400 text-2xl"></i>
+                </div>
+            </div>
+            <div class="mt-4">
+                <div class="flex justify-between text-xs text-gray-600 dark:text-gray-400 mb-1">
+                    <span>Progress</span>
+                    <span>{{ water_progress }}%</span>
+                </div>
+                <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                    <div class="bg-cyan-500 h-2 rounded-full transition-all duration-500" style="width: {{ water_progress }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in" style="animation-delay: 0.4s;">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">
+                <i class="fas fa-chart-line mr-2 text-purple-600"></i>Weekly Workout Calories
+            </h2>
+            <canvas id="workoutChart" class="w-full"></canvas>
+        </div>
+
+        <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg p-6 fade-in" style="animation-delay: 0.5s;">
+            <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-6">
+                <i class="fas fa-bullseye mr-2 text-green-600"></i>Today's Goals
+            </h2>
+            <div class="space-y-4">
+                <div>
+                    <div class="flex justify-between text-sm mb-2">
+                        <span class="text-gray-700 dark:text-gray-300"><i class="fas fa-fire text-orange-500 mr-2"></i>Calorie Intake</span>
+                        <span class="font-semibold text-gray-900 dark:text-white">{{ total_calories_consumed }} / {{ profile.daily_calorie_goal }}</span>
+                    </div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                        <div class="bg-gradient-to-r from-orange-400 to-orange-600 h-3 rounded-full transition-all duration-500" style="width: {{ calorie_progress }}%"></div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="flex justify-between text-sm mb-2">
+                        <span class="text-gray-700 dark:text-gray-300"><i class="fas fa-walking text-blue-500 mr-2"></i>Steps</span>
+                        <span class="font-semibold text-gray-900 dark:text-white">{{ steps_today|floatformat:0 }} / {{ profile.daily_step_goal }}</span>
+                    </div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                        <div class="bg-gradient-to-r from-blue-400 to-blue-600 h-3 rounded-full transition-all duration-500" style="width: {{ step_progress }}%"></div>
+                    </div>
+                </div>
+                
+                <div>
+                    <div class="flex justify-between text-sm mb-2">
+                        <span class="text-gray-700 dark:text-gray-300"><i class="fas fa-tint text-cyan-500 mr-2"></i>Water</span>
+                        <span class="font-semibold text-gray-900 dark:text-white">{{ total_water }} / {{ profile.daily_water_goal }} glasses</span>
+                    </div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-3">
+                        <div class="bg-gradient-to-r from-cyan-400 to-cyan-600 h-3 rounded-full transition-all duration-500" style="width: {{ water_progress }}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <a href="{% url 'workouts' %}" class="bg-gradient-to-br from-orange-400 to-orange-600 text-white rounded-xl p-6 shadow-lg hover:shadow-xl transition transform hover:scale-105 fade-in">
+            <i class="fas fa-plus-circle text-3xl mb-2"></i>
+            <p class="font-semibold">Log Workout</p>
+        </a>
+        <a href="{% url 'diet' %}" class="bg-gradient-to-br from-green-400 to-green-600 text-white rounded-xl p-6 shadow-lg hover:shadow-xl transition transform hover:scale-105 fade-in">
+            <i class="fas fa-plus-circle text-3xl mb-2"></i>
+            <p class="font-semibold">Log Meal</p>
+        </a>
+        <a href="{% url 'steps' %}" class="bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded-xl p-6 shadow-lg hover:shadow-xl transition transform hover:scale-105 fade-in">
+            <i class="fas fa-shoe-prints text-3xl mb-2"></i>
+            <p class="font-semibold">Update Steps</p>
+        </a>
+        <a href="{% url 'water' %}" class="bg-gradient-to-br from-cyan-400 to-cyan-600 text-white rounded-xl p-6 shadow-lg hover:shadow-xl transition transform hover:scale-105 fade-in">
+            <i class="fas fa-glass-water text-3xl mb-2"></i>
+            <p class="font-semibold">Log Water</p>
+        </a>
+    </div>
+</div>
+
+<script>
+    const ctx = document.getElementById('workoutChart').getContext('2d');
+    const workoutChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: {{ workout_labels|safe }},
+            datasets: [{
+                label: 'Calories Burned',
+                data: {{ workout_data|safe }},
+                backgroundColor: 'rgba(251, 146, 60, 0.6)',
+                borderColor: 'rgba(251, 146, 60, 1)',
+                borderWidth: 2,
+                borderRadius: 8,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(156, 163, 175, 0.1)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

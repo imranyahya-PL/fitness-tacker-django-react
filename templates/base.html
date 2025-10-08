@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" class="{{ request.user.profile.dark_mode|yesno:'dark,' }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FitTrack - Your Fitness Journey{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .gradient-bg-light {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+        .dark .gradient-bg-light {
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .progress-ring {
+            transform: rotate(-90deg);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+    {% if user.is_authenticated %}
+    <nav class="gradient-bg shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="{% url 'dashboard' %}" class="flex items-center">
+                        <i class="fas fa-dumbbell text-white text-2xl mr-3"></i>
+                        <span class="text-white text-xl font-bold">FitTrack</span>
+                    </a>
+                    <div class="hidden md:flex ml-10 space-x-4">
+                        <a href="{% url 'dashboard' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md transition">
+                            <i class="fas fa-home mr-2"></i>Dashboard
+                        </a>
+                        <a href="{% url 'workouts' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md transition">
+                            <i class="fas fa-running mr-2"></i>Workouts
+                        </a>
+                        <a href="{% url 'diet' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md transition">
+                            <i class="fas fa-utensils mr-2"></i>Diet
+                        </a>
+                        <a href="{% url 'steps' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md transition">
+                            <i class="fas fa-walking mr-2"></i>Steps
+                        </a>
+                        <a href="{% url 'water' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md transition">
+                            <i class="fas fa-tint mr-2"></i>Water
+                        </a>
+                        <a href="{% url 'history' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md transition">
+                            <i class="fas fa-chart-line mr-2"></i>History
+                        </a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'settings' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md transition">
+                        <i class="fas fa-cog"></i>
+                    </a>
+                    <a href="{% url 'logout' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md transition">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div class="md:hidden px-4 pb-3 space-y-1" id="mobile-menu">
+            <a href="{% url 'dashboard' %}" class="text-white block hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md">
+                <i class="fas fa-home mr-2"></i>Dashboard
+            </a>
+            <a href="{% url 'workouts' %}" class="text-white block hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md">
+                <i class="fas fa-running mr-2"></i>Workouts
+            </a>
+            <a href="{% url 'diet' %}" class="text-white block hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md">
+                <i class="fas fa-utensils mr-2"></i>Diet
+            </a>
+            <a href="{% url 'steps' %}" class="text-white block hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md">
+                <i class="fas fa-walking mr-2"></i>Steps
+            </a>
+            <a href="{% url 'water' %}" class="text-white block hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md">
+                <i class="fas fa-tint mr-2"></i>Water
+            </a>
+            <a href="{% url 'history' %}" class="text-white block hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md">
+                <i class="fas fa-chart-line mr-2"></i>History
+            </a>
+        </div>
+    </nav>
+    {% endif %}
+
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+        {% for message in messages %}
+        <div class="bg-green-100 dark:bg-green-800 border-l-4 border-green-500 text-green-700 dark:text-green-200 p-4 mb-4 rounded fade-in" role="alert">
+            <p>{{ message }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main class="{% if user.is_authenticated %}py-8{% endif %}">
+        {% block content %}{% endblock %}
+    </main>
+
+    <script>
+        const mobileMenuBtn = document.createElement('button');
+        mobileMenuBtn.className = 'md:hidden text-white';
+        mobileMenuBtn.innerHTML = '<i class="fas fa-bars"></i>';
+        mobileMenuBtn.onclick = () => {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        };
+    </script>
+</body>
+</html>
